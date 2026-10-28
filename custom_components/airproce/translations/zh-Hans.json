@@ -1,23 +1,262 @@
 {
-    "config": {
-        "title": "设置集成",
-        "step": {
-            "user": {
-                "description": "请输入登录AirProce账户的手机号",
-                "data_description": {
-                    "phone_number": "手机号"
-                }
-            },
-            "verify_code": {
-                "description": "请输入发送至手机的验证码",
-                "data_description": {
-                    "sms_code": "验证码"
-                }
-            }
-        },
-        "error": {
-            "sms_send_error": "发送验证码失败",
-            "invalid_code": "输入的验证码错误"
+  "title": "艾泊斯",
+  "config": {
+    "title": "配置艾泊斯",
+    "step": {
+      "user": {
+        "title": "选择连接方式",
+        "description": "云端控制通过 MyAirProce 账号同步设备、滤网寿命和机型设置。本地控制通过局域网 Socket B 连接，并保留原有 Socket A 云端连接。",
+        "menu_options": {
+          "cloud_auth_method": "云端控制",
+          "local": "本地控制（Socket B）"
         }
+      },
+      "cloud_auth_method": {
+        "title": "选择云端登录方式",
+        "description": "密码登录支持令牌过期后自动续期。",
+        "menu_options": {
+          "cloud_password": "账号密码（推荐）",
+          "cloud_sms": "短信验证码",
+          "cloud_email": "邮箱验证码"
+        }
+      },
+      "cloud_password": {
+        "title": "密码登录",
+        "data": {
+          "account": "账号（手机号或用户名）",
+          "password": "密码"
+        }
+      },
+      "cloud_sms": {
+        "title": "短信登录",
+        "data": {
+          "phone_number": "手机号"
+        }
+      },
+      "verify_code": {
+        "title": "输入短信验证码",
+        "data": {
+          "sms_code": "短信验证码"
+        }
+      },
+      "cloud_email": {
+        "title": "邮箱登录",
+        "data": {
+          "email": "邮箱地址",
+          "country": "国家或地区"
+        }
+      },
+      "verify_email_code": {
+        "title": "输入邮箱验证码",
+        "data": {
+          "email_code": "邮箱验证码"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新验证云端账号",
+        "description": "登录已过期，请使用原账号重新验证。",
+        "data": {
+          "auth_method": "登录方式"
+        }
+      },
+      "local": {
+        "title": "配置本地控制（Socket B）",
+        "description": "发现的 AI 候选设备：`{discovered_devices}`。启用自动配置时，将校验 `AI-*` 标识、兼容模块接口及原有 **Socket A** 官方云端主机名，仅将 **Socket B** 指向 Home Assistant 并保留原有 **Socket A** 和串口设置不变；关闭自动配置将跳过全部模块后台校验与写入。",
+        "data": {
+          "device_name": "设备名称",
+          "device_model": "设备型号",
+          "usr_host": "净化器 IP 地址",
+          "listen_port": "Home Assistant TCP 端口",
+          "auto_provision": "自动配置 Socket B"
+        },
+        "sections": {
+          "advanced": {
+            "name": "高级设置",
+            "data": {
+              "ha_host": "Home Assistant 地址（留空自动检测）",
+              "usr_web_port": "模块网页端口",
+              "usr_username": "模块用户名",
+              "usr_password": "模块密码",
+              "watchdog_silence": "状态静默阈值（秒）",
+              "watchdog_timeout": "看门狗超时（秒）"
+            }
+          }
+        }
+      },
+      "reconfigure": {
+        "title": "重新配置本地控制（Socket B）",
+        "description": "发现的 AI 候选设备：`{discovered_devices}`。启用自动配置时，将校验 `AI-*` 标识、兼容模块接口及原有 **Socket A** 官方云端主机名，仅将 **Socket B** 指向 Home Assistant 并保留原有 **Socket A** 和串口设置不变；关闭自动配置将跳过全部模块后台校验与写入。",
+        "data": {
+          "device_name": "设备名称",
+          "device_model": "设备型号",
+          "usr_host": "净化器 IP 地址",
+          "listen_port": "Home Assistant TCP 端口",
+          "auto_provision": "自动配置 Socket B"
+        },
+        "sections": {
+          "advanced": {
+            "name": "高级设置",
+            "data": {
+              "ha_host": "Home Assistant 地址（留空自动检测）",
+              "usr_web_port": "模块网页端口",
+              "usr_username": "模块用户名",
+              "usr_password": "模块密码",
+              "watchdog_silence": "状态静默阈值（秒）",
+              "watchdog_timeout": "看门狗超时（秒）"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "already_configured": "设备或账号已配置。",
+      "cannot_connect": "无法连接云端服务。",
+      "cannot_connect_usr": "无法连接净化器模块。",
+      "email_send_error": "发送邮箱验证码失败。",
+      "invalid_auth": "账号或密码无效。",
+      "invalid_code": "验证码无效或已过期。",
+      "invalid_ha_host": "无效的 Home Assistant 局域网地址或主机名。",
+      "invalid_input": "配置参数无效。",
+      "invalid_usr_auth": "模块用户名或密码错误。",
+      "invalid_usr_host": "无效的净化器局域网 IPv4 地址。",
+      "listen_port_in_use": "TCP 监听端口已被占用。",
+      "not_airproce": "无法自动配置 Socket B：未能确认 `AI-*` 模块标识、兼容配置接口或原有 Socket A 官方云端地址。如需手动接入，请关闭“自动配置 Socket B”。",
+      "sms_send_error": "发送短信验证码失败。",
+      "unknown": "未知错误。",
+      "wrong_account": "请使用原绑定的账号登录。"
+    },
+    "abort": {
+      "already_configured": "设备或账号已配置。",
+      "not_airproce": "未能确认 `AI-*` 模块标识、兼容配置接口或原有 Socket A 官方云端地址，无法自动配置 Socket B。如已手动配置 Socket B，请手动添加集成并关闭“自动配置 Socket B”。",
+      "not_supported": "仅云端条目支持重新验证。",
+      "reauth_successful": "重新验证成功。",
+      "reconfigure_not_supported": "仅本地条目支持重新配置。",
+      "reconfigure_successful": "重新配置成功。",
+      "unknown": "未知错误。"
     }
+  },
+  "selector": {
+    "auth_method": {
+      "options": {
+        "password": "账号密码",
+        "sms": "短信验证码",
+        "email": "邮箱验证码"
+      }
+    }
+  },
+  "entity": {
+    "fan": {
+      "purifier": {
+        "name": "空气净化器",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "manual": "手动",
+              "smart": "智能",
+              "sleep": "睡眠",
+              "two_way": "双向新风",
+              "one_way": "单向新风",
+              "rapid": "急速换气",
+              "internal_circulation": "内循环",
+              "leave": "离家"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "hcho": {
+        "name": "甲醛"
+      }
+    },
+    "switch": {
+      "auxiliary_heat": {
+        "name": "辅热"
+      },
+      "sound": {
+        "name": "按键音"
+      },
+      "uv_sterilization": {
+        "name": "UV 杀菌"
+      },
+      "turbo_mode": {
+        "name": "急速模式"
+      }
+    },
+    "select": {
+      "fresh_air_ratio": {
+        "name": "新风比例",
+        "state": {
+          "0%": "0%（内循环）",
+          "25%": "25%",
+          "50%": "50%",
+          "75%": "75%",
+          "100%": "100%"
+        }
+      },
+      "sleep_wind_speed": {
+        "name": "睡眠风量",
+        "state": {
+          "1": "1 档",
+          "2": "2 档",
+          "3": "3 档",
+          "4": "4 档",
+          "5": "5 档",
+          "6": "6 档"
+        }
+      },
+      "led_brightness": {
+        "name": "灯光亮度",
+        "state": {
+          "1": "1 档",
+          "2": "2 档",
+          "3": "3 档"
+        }
+      },
+      "display_metric": {
+        "name": "屏幕显示",
+        "state": {
+          "pm25_only": "PM2.5",
+          "hcho_only": "甲醛",
+          "alternating": "交替显示"
+        }
+      },
+      "fragrance_level": {
+        "name": "香氛浓度",
+        "state": {
+          "off": "关闭",
+          "1": "1 档",
+          "2": "2 档",
+          "3": "3 档"
+        }
+      },
+      "fragrance_light": {
+        "name": "香氛灯光",
+        "state": {
+          "off": "关闭",
+          "1": "1 档",
+          "2": "2 档",
+          "3": "3 档"
+        }
+      },
+      "fragrance_duration": {
+        "name": "香氛时长",
+        "state": {
+          "30": "30 分钟",
+          "60": "60 分钟",
+          "90": "90 分钟",
+          "120": "120 分钟",
+          "150": "150 分钟",
+          "180": "180 分钟",
+          "210": "210 分钟",
+          "240": "240 分钟"
+        }
+      }
+    },
+    "button": {
+      "filter_reset": {
+        "name": "重置{filter_name}"
+      }
+    }
+  }
 }

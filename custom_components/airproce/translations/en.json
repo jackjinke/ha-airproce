@@ -1,23 +1,262 @@
 {
-    "config": {
-        "title": "Setup integration",
-        "step": {
-            "user": {
-                "description": "Please enter the phone number for your AirProce account",
-                "data_description": {
-                    "phone_number": "Phone number"
-                }
-            },
-            "verify_code": {
-                "description": "Please enter the verfication code sent to your phone",
-                "data_description": {
-                    "sms_code": "Verification code"
-                }
-            }
-        },
-        "error": {
-            "sms_send_error": "Failed to send verification SMS.",
-            "invalid_code": "The provided verification code is incorrect."
+  "title": "AirProce",
+  "config": {
+    "title": "Set up AirProce",
+    "step": {
+      "user": {
+        "title": "Select connection mode",
+        "description": "Cloud control syncs devices, filter life, and model settings from your MyAirProce account. Local control connects over LAN via Socket B while keeping the existing Socket A cloud connection.",
+        "menu_options": {
+          "cloud_auth_method": "Cloud control",
+          "local": "Local control (Socket B)"
         }
+      },
+      "cloud_auth_method": {
+        "title": "Select cloud login method",
+        "description": "Password login allows automatic token renewal.",
+        "menu_options": {
+          "cloud_password": "Password (recommended)",
+          "cloud_sms": "SMS verification code",
+          "cloud_email": "Email verification code"
+        }
+      },
+      "cloud_password": {
+        "title": "Password login",
+        "data": {
+          "account": "Account (phone or username)",
+          "password": "Password"
+        }
+      },
+      "cloud_sms": {
+        "title": "SMS login",
+        "data": {
+          "phone_number": "Phone number"
+        }
+      },
+      "verify_code": {
+        "title": "Enter SMS verification code",
+        "data": {
+          "sms_code": "Verification code"
+        }
+      },
+      "cloud_email": {
+        "title": "Email login",
+        "data": {
+          "email": "Email address",
+          "country": "Country or region"
+        }
+      },
+      "verify_email_code": {
+        "title": "Enter email verification code",
+        "data": {
+          "email_code": "Verification code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate AirProce account",
+        "description": "Session expired. Sign in again with the same account.",
+        "data": {
+          "auth_method": "Login method"
+        }
+      },
+      "local": {
+        "title": "Configure local control (Socket B)",
+        "description": "Discovered AI candidates: `{discovered_devices}`. When automatic configuration is enabled, Home Assistant checks for an `AI-*` identifier, a compatible module interface, and an official AirProce **Socket A** cloud hostname, then points **Socket B** to Home Assistant while leaving **Socket A** and UART settings unchanged. Disable automatic configuration to skip all module checks and writes.",
+        "data": {
+          "device_name": "Device name",
+          "device_model": "Device model",
+          "usr_host": "Purifier IP address",
+          "listen_port": "Home Assistant TCP port",
+          "auto_provision": "Automatically configure Socket B"
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "ha_host": "Home Assistant IP or hostname (blank to auto-detect)",
+              "usr_web_port": "Module web port",
+              "usr_username": "Module username",
+              "usr_password": "Module password",
+              "watchdog_silence": "State silence threshold (seconds)",
+              "watchdog_timeout": "Watchdog timeout (seconds)"
+            }
+          }
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure local control (Socket B)",
+        "description": "Discovered AI candidates: `{discovered_devices}`. When automatic configuration is enabled, Home Assistant checks for an `AI-*` identifier, a compatible module interface, and an official AirProce **Socket A** cloud hostname, then points **Socket B** to Home Assistant while leaving **Socket A** and UART settings unchanged. Disable automatic configuration to skip all module checks and writes.",
+        "data": {
+          "device_name": "Device name",
+          "device_model": "Device model",
+          "usr_host": "Purifier IP address",
+          "listen_port": "Home Assistant TCP port",
+          "auto_provision": "Automatically configure Socket B"
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings",
+            "data": {
+              "ha_host": "Home Assistant IP or hostname (blank to auto-detect)",
+              "usr_web_port": "Module web port",
+              "usr_username": "Module username",
+              "usr_password": "Module password",
+              "watchdog_silence": "State silence threshold (seconds)",
+              "watchdog_timeout": "Watchdog timeout (seconds)"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "already_configured": "Device or account is already configured.",
+      "cannot_connect": "Failed to connect to AirProce cloud.",
+      "cannot_connect_usr": "Failed to connect to the purifier module.",
+      "email_send_error": "Failed to send email verification code.",
+      "invalid_auth": "Invalid credentials.",
+      "invalid_code": "Invalid or expired verification code.",
+      "invalid_ha_host": "Invalid Home Assistant LAN IP or hostname.",
+      "invalid_input": "Invalid configuration value.",
+      "invalid_usr_auth": "Invalid module username or password.",
+      "invalid_usr_host": "Invalid purifier LAN IPv4 address.",
+      "listen_port_in_use": "TCP listen port is already in use.",
+      "not_airproce": "Cannot automatically configure Socket B: could not confirm an `AI-*` identifier, compatible module interface, and official AirProce Socket A cloud address. Disable automatic configuration to set up Socket B manually.",
+      "sms_send_error": "Failed to send SMS verification code.",
+      "unknown": "Unexpected error.",
+      "wrong_account": "Sign in with the same account configured for this entry."
+    },
+    "abort": {
+      "already_configured": "Device or account is already configured.",
+      "not_airproce": "Automatic Socket B configuration is unavailable because an `AI-*` identifier, compatible module interface, and official AirProce Socket A cloud address could not be confirmed. Add the integration manually and disable automatic configuration if Socket B is configured manually.",
+      "not_supported": "Reauthentication is only supported for cloud entries.",
+      "reauth_successful": "Reauthentication successful.",
+      "reconfigure_not_supported": "Reconfiguration is only supported for local entries.",
+      "reconfigure_successful": "Reconfiguration successful.",
+      "unknown": "Unexpected error."
     }
+  },
+  "selector": {
+    "auth_method": {
+      "options": {
+        "password": "Password",
+        "sms": "SMS verification code",
+        "email": "Email verification code"
+      }
+    }
+  },
+  "entity": {
+    "fan": {
+      "purifier": {
+        "name": "Air purifier",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "manual": "Manual",
+              "smart": "Smart",
+              "sleep": "Sleep",
+              "two_way": "Two-way ventilation",
+              "one_way": "One-way ventilation",
+              "rapid": "Rapid ventilation",
+              "internal_circulation": "Internal circulation",
+              "leave": "Away"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "hcho": {
+        "name": "Formaldehyde"
+      }
+    },
+    "switch": {
+      "auxiliary_heat": {
+        "name": "Auxiliary heat"
+      },
+      "sound": {
+        "name": "Button sound"
+      },
+      "uv_sterilization": {
+        "name": "UV sterilization"
+      },
+      "turbo_mode": {
+        "name": "Turbo mode"
+      }
+    },
+    "select": {
+      "fresh_air_ratio": {
+        "name": "Fresh air ratio",
+        "state": {
+          "0%": "0% (Internal)",
+          "25%": "25%",
+          "50%": "50%",
+          "75%": "75%",
+          "100%": "100%"
+        }
+      },
+      "sleep_wind_speed": {
+        "name": "Sleep fan speed",
+        "state": {
+          "1": "Speed 1",
+          "2": "Speed 2",
+          "3": "Speed 3",
+          "4": "Speed 4",
+          "5": "Speed 5",
+          "6": "Speed 6"
+        }
+      },
+      "led_brightness": {
+        "name": "LED brightness",
+        "state": {
+          "1": "Level 1",
+          "2": "Level 2",
+          "3": "Level 3"
+        }
+      },
+      "display_metric": {
+        "name": "Display metric",
+        "state": {
+          "pm25_only": "PM2.5",
+          "hcho_only": "Formaldehyde",
+          "alternating": "Alternating"
+        }
+      },
+      "fragrance_level": {
+        "name": "Fragrance level",
+        "state": {
+          "off": "Off",
+          "1": "Level 1",
+          "2": "Level 2",
+          "3": "Level 3"
+        }
+      },
+      "fragrance_light": {
+        "name": "Fragrance light",
+        "state": {
+          "off": "Off",
+          "1": "Level 1",
+          "2": "Level 2",
+          "3": "Level 3"
+        }
+      },
+      "fragrance_duration": {
+        "name": "Fragrance duration",
+        "state": {
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "150": "150 min",
+          "180": "180 min",
+          "210": "210 min",
+          "240": "240 min"
+        }
+      }
+    },
+    "button": {
+      "filter_reset": {
+        "name": "Reset {filter_name}"
+      }
+    }
+  }
 }

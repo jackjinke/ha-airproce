@@ -1,15 +1,41 @@
 # ha-airproce
-Custom Home Assistant integration for AirProce air purifiers.
 
-## Install / Update
+AirProce（艾泊斯）空气净化器与新风系统 Home Assistant 自定义集成，支持**云端控制**与**本地控制（有人模块 Socket B）**。
 
-1. Open HACS, open the menu on the top-right corner, and click "Custom repositories"
-2. Fill in `https://github.com/jackjinke/ha-airproce` for "Repositories" and `Integrations` for "Type", click "ADD"
-3. In HACS, search for "AirProce air purifiers" (or click [this link](https://my.home-assistant.io/redirect/hacs_repository/?owner=jackjinke&repository=ha-airproce))
-4. Install the integration
-5. Restart Home Assistant (Settings -> System -> Power icon at top-right corner -> Restart Home Assistant)
-6. Setup integration (Settings -> Device & Services -> Add integration (bottom-right) -> AirProce)
+> **最低版本要求**：Home Assistant `2026.10.0+`。从 v1 升级会自动迁移现有云端配置并保留原有实体 ID。
 
-## Development
+## 安装
 
-Run `pip install homeassistant` to install dependencies.
+1. 打开 HACS -> 右上角菜单 -> **自定义存储库 (Custom repositories)**。
+2. 仓库地址填入 `https://github.com/jackjinke/ha-airproce`，类别选择 **Integration** 并添加。
+3. 在 HACS 中搜索并安装 **AirProce air purifiers**（或点击[此链接](https://my.home-assistant.io/redirect/hacs_repository/?owner=jackjinke&repository=ha-airproce)）。
+4. 重启 Home Assistant。
+5. 前往 **设置 -> 设备与服务 -> 添加集成**，搜索 **AirProce** 完成配置。
+
+## 连接模式与功能对比
+
+| 模式 | 连接与登录方式 | 支持功能 |
+| --- | --- | --- |
+| **云端控制** | 账号密码、手机短信或邮箱验证码登录 | 自动同步名下全部设备；支持风速与预设模式、温湿度/PM2.5/PM10/VOC/甲醛/CO₂ 传感器、滤网寿命与重置，以及 AC/CV/S 系列专属控制（辅热、新风比例、UV、提示音、Turbo、灯光、睡眠风量、香氛等） |
+| **本地控制** | 净化器内置有人模块 `Socket B` 局域网直连 | 6 档风速、手动/智能/睡眠模式，以及温度、湿度、PM2.5、VOC 四项传感器 |
+
+## 本地控制配置说明
+
+- **自动配置与发现**：向导可将 `USR-C210` 的 **Socket B** 自动配置为 `TCP Client` 回连 `<HA局域网IP>:<监听端口>`（默认 `9001`），并保留原有 **Socket A** 与串口参数以兼容官方 App。`USR-C210` 不响应 UDP 广播；若无 DHCP 候选发现，请手动输入净化器 IP（DHCP 仅做只读预检，写入需用户确认；MAC 仅作设备唯一标识）。
+- **自动写入条件与手动接入**：仅在启用**自动配置 Socket B** 时校验 `AI-*` 模块标识、兼容配置接口与原有 **Socket A** 官方云端主机名（`airproce.com` 及其子域名；MAC 仅作唯一标识，不做厂商拦截）；关闭自动配置则跳过全部模块后台校验与写入，待收到有效 TCP 状态帧后实体即变为可用。
+- **网络与手动配置**：净化器须能访问 `<HA局域网IP>:<监听端口>`（Docker 建议 `--net=host` 或映射端口并填宿主机 IP；**切勿将净化器后台或监听端口暴露公网**）。若固件不支持自动写入或需手动接入，请关闭**自动配置 Socket B**，并自行在 `http://<净化器IP>` 将 **Socket B** 设为 `TCP Client` 后重启模块（保留 **Socket A** 与串口参数，**切勿恢复出厂设置**）。
+
+## 硬件兼容性与验证范围
+
+- 本地串口协议基于 `AI-300` / `AI-600` 适配；已在 `AI-600`（`USR-C210` 模块）实机上验证 **Socket B** 自动配置与本地状态读取。
+- 实机控制指令下发、其他内置模块型号、`AI-700`/`AC` 系列本地协议兼容性，以及真实云端账号登录尚未在实机上验证。
+
+## 测试
+
+```bash
+pytest tests/ -v
+```
+
+## 致谢与许可
+
+- 本地串口协议参考自 [Griddz/home-assistant-airproce-bridge](https://github.com/Griddz/home-assistant-airproce-bridge)（Copyright (c) 2026 Griddz, MIT License）。

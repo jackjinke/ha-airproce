@@ -1,128 +1,163 @@
-import logging
-import math
+"""AirProce fan controls shared by cloud and Socket B devices."""
 
-from .device import device_info, device_name
-from .api import AirProceApi
-from .const import DOMAIN, DATA_KEY_API, DATA_KEY_GROUPS, DATA_KEY_COORDINATOR
+import math
+from typing import Any
+
 from homeassistant.components.fan import FanEntity, FanEntityFeature
 from homeassistant.core import HomeAssistant
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
-from homeassistant.util.percentage import ranged_value_to_percentage, percentage_to_ranged_value
-from homeassistant.util.scaling import int_states_in_range
-from typing import Optional
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util.percentage import (
+    percentage_to_ranged_value,
+    ranged_value_to_percentage,
+)
+
+from . import AirProceConfigEntry
+from .const import MODE_CLOUD
+from .entity import AirProceEntity, get_device_states
+
+_PRESET_COMMANDS = {"manual": 1, "smart": 2, "sleep": 20}
+_CV_PRESET_COMMANDS = {
+    "two_way": 0,
+    "one_way": 1,
+    "rapid": 2,
+    "internal_circulation": 3,
+    "sleep": 20,
+    "leave": 40,
+}
 
 
-_LOGGER = logging.getLogger(__name__)
+async def async_setup_entry(
+    hass: HomeAssistant, entry: AirProceConfigEntry, async_add_entities: AddEntitiesCallback
+) -> None:
+    runtime = entry.runtime_data
+    async_add_entities(
+        AirPurifierFan(runtime, state, "fan") for state in get_device_states(runtime)
+    )
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities):
-    """Set up fans for each device from a config entry."""
-    # Retrieve data from `hass.data`
-    api = hass.data[DOMAIN][entry.entry_id][DATA_KEY_API]
-    groups = hass.data[DOMAIN][entry.entry_id][DATA_KEY_GROUPS]
-    coordinator = hass.data[DOMAIN][entry.entry_id][DATA_KEY_COORDINATOR]
-    
-    # Create a list of fan entities
-    entities = [
-        AirPurifierFan(
-            device=device,
-            api=api,
-            coordinator=coordinator
-        )
-        for group in groups
-        for device in group['devices']
-    ]
+class AirPurifierFan(AirProceEntity, FanEntity):
+    """Translate fan intent into each transport's supported commands."""
 
-    # Add the fan entities
-    async_add_entities(entities, update_before_add=True)
-
-
-class AirPurifierFan(FanEntity, CoordinatorEntity):
-
-    PRESET_MODES = ["Manual", "Smart", "Sleep"]
-    SPEED_RANK_RANGE = (1, 6)  # off is not included
-
-    def __init__(self, device: any, api: AirProceApi, coordinator: DataUpdateCoordinator):
-        super().__init__(coordinator)
-        self.device = device
-        self._device_id = device['id']
-        self.api = api
-
-    def current_mode_id(self):
-        return int(self.coordinator.data[self._device_id]['control']['mode'])
+    _attr_name = None
+    _attr_translation_key = "purifier"
+    _attr_supported_features = (
+        FanEntityFeature.TURN_ON
+        | FanEntityFeature.TURN_OFF
+        | FanEntityFeature.PRESET_MODE
+        | FanEntityFeature.SET_SPEED
+    )
 
     @property
-    def name(self):
-        return f"{device_name(self.device)} - Fan"
-
-    @property
-    def unique_id(self):
-        return f"{self.device['uuid']}-fan"
-
-    @property
-    def device_info(self):
-       return device_info(self.device)
-
-    @property
-    def supported_features(self):
-        return FanEntityFeature.TURN_ON | FanEntityFeature.TURN_OFF | FanEntityFeature.PRESET_MODE | FanEntityFeature.SET_SPEED
-
-    @property
-    def is_on(self) -> Optional[bool]:
-        mode_id = self.current_mode_id()
-        return not (mode_id >= 10 and mode_id < 20)
-
-    @property
-    def preset_modes(self) -> Optional[list[str]]:
-        return self.PRESET_MODES
-
-    @property
-    def preset_mode(self) -> Optional[str]:
-        mode_id = self.current_mode_id()
-        if mode_id == 1:
-            return 'Manual'
-        elif mode_id == 2:
-            return 'Smart'
-        elif mode_id >= 20 and mode_id < 30:
-            return 'Sleep'
-        else:
-            return None
-
-    @property
-    def percentage(self) -> Optional[int]:
-        """Return the current speed percentage."""
-        speed_rank = int(self.coordinator.data[self._device_id]['control']['rank'])
-        return ranged_value_to_percentage(self.SPEED_RANK_RANGE, speed_rank)
+    def is_on(self) -> bool:
+        return self.device_state.is_on
 
     @property
     def speed_count(self) -> int:
-        """Return the number of speeds the fan supports."""
-        return int_states_in_range(self.SPEED_RANK_RANGE)
+        return self.device_state.max_rank
 
-    async def async_turn_on(self, percentage: str = None, preset_mode: str = None, **kwargs):
-        await self.hass.async_add_executor_job(self.api.set_mode, self._device_id, 0)
-        await self.coordinator.async_request_refresh()
+    @property
+    def preset_modes(self) -> list[str]:
+        if self._runtime.mode == MODE_CLOUD:
+            if self.device_state.series == "CV":
+                return list(_CV_PRESET_COMMANDS)
+            if self.device_state.series == "AX":
+                return ["manual", "smart"]
+        return list(_PRESET_COMMANDS)
 
-    async def async_turn_off(self, **kwargs):
-        await self.hass.async_add_executor_job(self.api.set_mode, self._device_id, 10)
-        await self.coordinator.async_request_refresh()
+    @property
+    def preset_mode(self) -> str | None:
+        state = self.device_state
+        if not state.is_on:
+            return None
+        if self._runtime.mode == MODE_CLOUD and state.series == "CV":
+            if 20 <= state.mode < 30:
+                return "sleep"
+            if 40 <= state.mode < 50:
+                return "leave"
+            return next(
+                (preset for preset, mode in _CV_PRESET_COMMANDS.items() if mode == state.mode),
+                None,
+            )
+        if state.mode == 2 or 90 <= state.mode < 100:
+            return "smart"
+        if 20 <= state.mode < 30:
+            return "sleep" if "sleep" in self.preset_modes else None
+        if 0 <= state.mode < 10:
+            return "manual"
+        return None
+
+    @property
+    def percentage(self) -> int | None:
+        state = self.device_state
+        if not state.is_on:
+            return 0
+        if not 1 <= state.rank <= state.max_rank:
+            return None
+        return ranged_value_to_percentage((1, state.max_rank), state.rank)
+
+    async def _async_set_power(self, on: bool) -> None:
+        if self._runtime.mode == MODE_CLOUD:
+            await self.async_control(mode=0 if on else 10)
+            return
+        assert self._runtime.local_server is not None
+        try:
+            await self._runtime.local_server.async_set_power(on)
+        except (OSError, TimeoutError) as err:
+            raise HomeAssistantError(f"AirProce power command failed: {err}") from err
+
+    async def async_turn_on(
+        self,
+        percentage: int | None = None,
+        preset_mode: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        if preset_mode is not None:
+            self._validate_preset(preset_mode)
+            if not self.is_on:
+                await self._async_set_power(True)
+            await self.async_set_preset_mode(preset_mode)
+        elif percentage is not None:
+            await self.async_set_percentage(percentage)
+        else:
+            await self._async_set_power(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._async_set_power(False)
+
+    def _validate_preset(self, preset_mode: str) -> None:
+        if preset_mode not in self.preset_modes:
+            raise ServiceValidationError(f"Unsupported AirProce preset: {preset_mode}")
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
-        match preset_mode:
-            case 'Manual':
-                mode_id = 1
-            case 'Smart':
-                mode_id = 2
-            case 'Sleep':
-                mode_id = 20
-            case _:
-                _LOGGER.error(f"Trying to set an invalid preset mode: {preset_mode}")
-                return
-        await self.hass.async_add_executor_job(self.api.set_mode, self._device_id, mode_id)
-        await self.coordinator.async_request_refresh()
+        self._validate_preset(preset_mode)
+        if self._runtime.mode == MODE_CLOUD:
+            commands = _CV_PRESET_COMMANDS if self.device_state.series == "CV" else _PRESET_COMMANDS
+            await self.async_control(mode=commands[preset_mode])
+            return
+        assert self._runtime.local_server is not None
+        try:
+            await self._runtime.local_server.async_set_preset(preset_mode)
+        except (OSError, TimeoutError) as err:
+            raise HomeAssistantError(f"AirProce preset command failed: {err}") from err
 
     async def async_set_percentage(self, percentage: int) -> None:
-        speed_rank = math.ceil(percentage_to_ranged_value(self.SPEED_RANK_RANGE, percentage))
-        await self.hass.async_add_executor_job(self.api.set_speed_rank, self._device_id, speed_rank)
-        await self.coordinator.async_request_refresh()
+        if percentage <= 0:
+            await self.async_turn_off()
+            return
+        max_rank = self.speed_count
+        rank = max(1, min(max_rank, math.ceil(
+            percentage_to_ranged_value((1, max_rank), percentage)
+        )))
+        if self._runtime.mode == MODE_CLOUD:
+            if not self.is_on:
+                await self._async_set_power(True)
+            await self.async_control(rank=rank)
+            return
+        assert self._runtime.local_server is not None
+        try:
+            if not self.is_on:
+                await self._async_set_power(True)
+            await self._runtime.local_server.async_set_speed(rank)
+        except (OSError, TimeoutError) as err:
+            raise HomeAssistantError(f"AirProce speed command failed: {err}") from err
