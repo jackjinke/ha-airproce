@@ -154,10 +154,23 @@
               "manual": "Manual",
               "smart": "Smart",
               "sleep": "Sleep",
+              "Manual": "Manual",
+              "Smart": "Smart",
+              "Sleep": "Sleep"
+            }
+          }
+        }
+      },
+      "ventilator": {
+        "name": "Fresh air ventilator",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
               "two_way": "Two-way ventilation",
-              "one_way": "One-way ventilation",
-              "rapid": "Rapid ventilation",
+              "Manual": "One-way ventilation",
+              "Smart": "Rapid ventilation",
               "internal_circulation": "Internal circulation",
+              "Sleep": "Sleep",
               "leave": "Away"
             }
           }

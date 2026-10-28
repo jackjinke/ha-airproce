@@ -1,0 +1,1314 @@
+{
+  "provenance": {
+    "release_tag": "0.1.3",
+    "release_commit": "adb548f",
+    "archive_sha256": "9d8b9c5547c90cd979eafcd4a19a224663d7a3d803f2754705b981a6d92e0879",
+    "ha_version": "2026.10.4",
+    "generation_command": "/tmp/airproce-verify/bin/python tests/legacy_upgrade_runtime.py generate --config /tmp/airproce-legacy-upgrade-fixture --source-archive /tmp/airproce-legacy-0.1.3.tar",
+    "source_override": "AirProceApi.base_url only; original Python source unmodified",
+    "account": "Synthetic SMS account and token; loopback HTTP peer, no real AirProce login",
+    "coordinator_polling": "Real coordinator async_refresh explicitly polls peer after each native automation action to bypass legacy debounce delay",
+    "storage_selection": "Actual generated config entries, entity/device/area registries; unrelated HA auth/HTTP/trace storage excluded"
+  },
+  "storage": {
+    "core.config_entries": {
+      "version": 1,
+      "minor_version": 5,
+      "key": "core.config_entries",
+      "data": {
+        "entries": [
+          {
+            "created_at": "2026-10-28T14:29:26.741123+00:00",
+            "data": {},
+            "disabled_by": null,
+            "discovery_keys": {},
+            "domain": "analytics",
+            "entry_id": "01M61EMY2NMJEKPK8M01R6FC3F",
+            "minor_version": 1,
+            "modified_at": "2026-10-28T14:29:26.741124+00:00",
+            "options": {},
+            "pref_disable_new_entities": false,
+            "pref_disable_polling": false,
+            "source": "system",
+            "subentries": [],
+            "title": "Analytics",
+            "unique_id": null,
+            "version": 1
+          },
+          {
+            "created_at": "2026-10-28T14:29:26.742652+00:00",
+            "data": {},
+            "disabled_by": null,
+            "discovery_keys": {},
+            "domain": "backup",
+            "entry_id": "01M61EMY2PA8QF9H1TYAV8134W",
+            "minor_version": 1,
+            "modified_at": "2026-10-28T14:29:26.742653+00:00",
+            "options": {},
+            "pref_disable_new_entities": false,
+            "pref_disable_polling": false,
+            "source": "system",
+            "subentries": [],
+            "title": "Backup",
+            "unique_id": null,
+            "version": 1
+          },
+          {
+            "created_at": "2026-10-28T14:29:26.749168+00:00",
+            "data": {
+              "token": "synthetic-legacy-token-not-a-real-credential"
+            },
+            "disabled_by": null,
+            "discovery_keys": {},
+            "domain": "airproce",
+            "entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "minor_version": 1,
+            "modified_at": "2026-10-28T14:29:26.757600+00:00",
+            "options": {
+              "legacy_preference": "keep"
+            },
+            "pref_disable_new_entities": false,
+            "pref_disable_polling": false,
+            "source": "user",
+            "subentries": [],
+            "title": "Bedroom cloud account (custom)",
+            "unique_id": "legacy-synthetic-account",
+            "version": 1
+          }
+        ]
+      }
+    },
+    "core.entity_registry": {
+      "version": 1,
+      "minor_version": 23,
+      "key": "core.entity_registry",
+      "data": {
+        "entities": [
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": {
+              "event_types": [
+                "completed",
+                "failed",
+                "in_progress"
+              ]
+            },
+            "config_entry_id": "01M61EMY2PA8QF9H1TYAV8134W",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.744523+00:00",
+            "device_class": null,
+            "device_id": "c10cc8db2103e0317876dee35ae11980",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "event.backup_automatic_backup",
+            "hidden_by": null,
+            "icon": null,
+            "id": "157564d54b7d2c71f1c141d22d0b9a72",
+            "has_entity_name": true,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.744686+00:00",
+            "name": null,
+            "object_id_base": "Automatic backup",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": null,
+            "original_icon": null,
+            "original_name": "Automatic backup",
+            "platform": "backup",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": "automatic_backup_event",
+            "unique_id": "automatic_backup_event",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": {
+              "options": [
+                "idle",
+                "create_backup",
+                "blocked",
+                "receive_backup",
+                "restore_backup"
+              ]
+            },
+            "config_entry_id": "01M61EMY2PA8QF9H1TYAV8134W",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.744916+00:00",
+            "device_class": null,
+            "device_id": "c10cc8db2103e0317876dee35ae11980",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.backup_backup_manager_state",
+            "hidden_by": null,
+            "icon": null,
+            "id": "b9768cdabe63ca67afc1f20014fed92d",
+            "has_entity_name": true,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.745042+00:00",
+            "name": null,
+            "object_id_base": "Backup Manager state",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": "enum",
+            "original_icon": null,
+            "original_name": "Backup Manager state",
+            "platform": "backup",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": "backup_manager_state",
+            "unique_id": "backup_manager_state",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": "01M61EMY2PA8QF9H1TYAV8134W",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.745155+00:00",
+            "device_class": null,
+            "device_id": "c10cc8db2103e0317876dee35ae11980",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.backup_next_scheduled_automatic_backup",
+            "hidden_by": null,
+            "icon": null,
+            "id": "0adc8da3f4ef2612cc0960936ff3af91",
+            "has_entity_name": true,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.745245+00:00",
+            "name": null,
+            "object_id_base": "Next scheduled automatic backup",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": "timestamp",
+            "original_icon": null,
+            "original_name": "Next scheduled automatic backup",
+            "platform": "backup",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": "next_scheduled_automatic_backup",
+            "unique_id": "next_scheduled_automatic_backup",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": "01M61EMY2PA8QF9H1TYAV8134W",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.745338+00:00",
+            "device_class": null,
+            "device_id": "c10cc8db2103e0317876dee35ae11980",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.backup_last_successful_automatic_backup",
+            "hidden_by": null,
+            "icon": null,
+            "id": "fd2085e26b6a65a93a714dfcaef8ab18",
+            "has_entity_name": true,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.745415+00:00",
+            "name": null,
+            "object_id_base": "Last successful automatic backup",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": "timestamp",
+            "original_icon": null,
+            "original_name": "Last successful automatic backup",
+            "platform": "backup",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": "last_successful_automatic_backup",
+            "unique_id": "last_successful_automatic_backup",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": "01M61EMY2PA8QF9H1TYAV8134W",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.745503+00:00",
+            "device_class": null,
+            "device_id": "c10cc8db2103e0317876dee35ae11980",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.backup_last_attempted_automatic_backup",
+            "hidden_by": null,
+            "icon": null,
+            "id": "9738bc24345ba755a5fb9e1e55cb3900",
+            "has_entity_name": true,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.745575+00:00",
+            "name": null,
+            "object_id_base": "Last attempted automatic backup",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": "timestamp",
+            "original_icon": null,
+            "original_name": "Last attempted automatic backup",
+            "platform": "backup",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": "last_attempted_automatic_backup",
+            "unique_id": "last_attempted_automatic_backup",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.754839+00:00",
+            "device_class": null,
+            "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.ai_600_60001_temperature",
+            "hidden_by": null,
+            "icon": null,
+            "id": "4074185481452a5104c9fbd6f3635d59",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.757322+00:00",
+            "name": "Bedroom purifier device (custom) Temperature",
+            "object_id_base": "AI-600-60001 - Temperature",
+            "options": {
+              "sensor": {
+                "suggested_display_precision": 1
+              },
+              "conversation": {
+                "should_expose": true
+              }
+            },
+            "original_device_class": "temperature",
+            "original_icon": "mdi:thermometer",
+            "original_name": "AI-600-60001 - Temperature",
+            "platform": "airproce",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "sanitized-airproce-ai600-0001-temp",
+            "previous_unique_id": null,
+            "unit_of_measurement": "°C"
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.755148+00:00",
+            "device_class": null,
+            "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.ai_600_60001_humidity",
+            "hidden_by": null,
+            "icon": null,
+            "id": "3f1b2ec37a617fb607737bd230ab7205",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.757339+00:00",
+            "name": "Bedroom purifier device (custom) Humidity",
+            "object_id_base": "AI-600-60001 - Humidity",
+            "options": {
+              "conversation": {
+                "should_expose": true
+              }
+            },
+            "original_device_class": "humidity",
+            "original_icon": "mdi:water-percent",
+            "original_name": "AI-600-60001 - Humidity",
+            "platform": "airproce",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "sanitized-airproce-ai600-0001-humidity",
+            "previous_unique_id": null,
+            "unit_of_measurement": "%"
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.755351+00:00",
+            "device_class": null,
+            "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.ai_600_60001_pm2_5",
+            "hidden_by": null,
+            "icon": null,
+            "id": "a9a34270eb0b02f7878fbeab1e6641a6",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.757351+00:00",
+            "name": "Bedroom purifier device (custom) PM2.5",
+            "object_id_base": "AI-600-60001 - PM2.5",
+            "options": {
+              "conversation": {
+                "should_expose": true
+              }
+            },
+            "original_device_class": "pm25",
+            "original_icon": "mdi:chart-scatter-plot",
+            "original_name": "AI-600-60001 - PM2.5",
+            "platform": "airproce",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "sanitized-airproce-ai600-0001-pm25",
+            "previous_unique_id": null,
+            "unit_of_measurement": "μg/m³"
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.755523+00:00",
+            "device_class": null,
+            "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+            "disabled_by": "user",
+            "entity_category": null,
+            "entity_id": "sensor.ai_600_60001_pm10",
+            "hidden_by": null,
+            "icon": null,
+            "id": "ad0ab67e00ca5d423d3b7c3d1ee50b65",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.757382+00:00",
+            "name": "Bedroom purifier device (custom) PM10",
+            "object_id_base": "AI-600-60001 - PM10",
+            "options": {
+              "conversation": {
+                "should_expose": true
+              }
+            },
+            "original_device_class": "pm10",
+            "original_icon": "mdi:chart-scatter-plot-hexbin",
+            "original_name": "AI-600-60001 - PM10",
+            "platform": "airproce",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "sanitized-airproce-ai600-0001-pm10",
+            "previous_unique_id": null,
+            "unit_of_measurement": "μg/m³"
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.755694+00:00",
+            "device_class": null,
+            "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.ai_600_60001_voc",
+            "hidden_by": null,
+            "icon": null,
+            "id": "554aede9e94160c6478d8f2237d71351",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.757361+00:00",
+            "name": "Bedroom purifier device (custom) VOC",
+            "object_id_base": "AI-600-60001 - VOC",
+            "options": {
+              "conversation": {
+                "should_expose": true
+              }
+            },
+            "original_device_class": "volatile_organic_compounds",
+            "original_icon": "mdi:molecule",
+            "original_name": "AI-600-60001 - VOC",
+            "platform": "airproce",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "sanitized-airproce-ai600-0001-voc",
+            "previous_unique_id": null,
+            "unit_of_measurement": "mg/m³"
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": {
+              "preset_modes": [
+                "Manual",
+                "Smart",
+                "Sleep"
+              ]
+            },
+            "config_entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:26.756822+00:00",
+            "device_class": null,
+            "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "fan.legacy_bedroom_purifier",
+            "hidden_by": null,
+            "icon": "mdi:air-purifier-off",
+            "id": "efeb39cf2825f6240c545b1f1d805dc1",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:26.757370+00:00",
+            "name": "Bedroom purifier (custom)",
+            "object_id_base": "AI-600-60001 - Fan",
+            "options": {
+              "conversation": {
+                "should_expose": true
+              }
+            },
+            "original_device_class": null,
+            "original_icon": null,
+            "original_name": "AI-600-60001 - Fan",
+            "platform": "airproce",
+            "suggested_object_id": null,
+            "supported_features": 57,
+            "translation_key": null,
+            "unique_id": "sanitized-airproce-ai600-0001-fan",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": {
+              "id": "legacy_upgrade_manual"
+            },
+            "config_entry_id": null,
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:27.493164+00:00",
+            "device_class": null,
+            "device_id": null,
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "automation.legacy_upgrade_manual",
+            "hidden_by": null,
+            "icon": null,
+            "id": "e2e68b5426cec650cf7c410e1bfa6d13",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:28.046796+00:00",
+            "name": null,
+            "object_id_base": "Legacy upgrade manual",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": null,
+            "original_icon": null,
+            "original_name": "Legacy upgrade manual",
+            "platform": "automation",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "legacy_upgrade_manual",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": {
+              "id": "legacy_upgrade_smart"
+            },
+            "config_entry_id": null,
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:27.493326+00:00",
+            "device_class": null,
+            "device_id": null,
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "automation.legacy_upgrade_smart",
+            "hidden_by": null,
+            "icon": null,
+            "id": "af5c397154bc08a5801045d35821eec2",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:28.046829+00:00",
+            "name": null,
+            "object_id_base": "Legacy upgrade smart",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": null,
+            "original_icon": null,
+            "original_name": "Legacy upgrade smart",
+            "platform": "automation",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "legacy_upgrade_smart",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": {
+              "id": "legacy_upgrade_sleep"
+            },
+            "config_entry_id": null,
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:27.493423+00:00",
+            "device_class": null,
+            "device_id": null,
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "automation.legacy_upgrade_sleep",
+            "hidden_by": null,
+            "icon": null,
+            "id": "06434e7526ce8aaa5fff08574a75dcd5",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:28.046850+00:00",
+            "name": null,
+            "object_id_base": "Legacy upgrade sleep",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": null,
+            "original_icon": null,
+            "original_name": "Legacy upgrade sleep",
+            "platform": "automation",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "legacy_upgrade_sleep",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": {
+              "id": "legacy_upgrade_percentage"
+            },
+            "config_entry_id": null,
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:27.493490+00:00",
+            "device_class": null,
+            "device_id": null,
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "automation.legacy_upgrade_percentage",
+            "hidden_by": null,
+            "icon": null,
+            "id": "a73b98b0dbe4de9319fd7cf4cdc81545",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:28.046864+00:00",
+            "name": null,
+            "object_id_base": "Legacy upgrade percentage",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": null,
+            "original_icon": null,
+            "original_name": "Legacy upgrade percentage",
+            "platform": "automation",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "legacy_upgrade_percentage",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": {
+              "id": "legacy_upgrade_off"
+            },
+            "config_entry_id": null,
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:27.493553+00:00",
+            "device_class": null,
+            "device_id": null,
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "automation.legacy_upgrade_off",
+            "hidden_by": null,
+            "icon": null,
+            "id": "f286b2d8ef7c6e33ea014b9bc7216d82",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:28.046877+00:00",
+            "name": null,
+            "object_id_base": "Legacy upgrade off",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": null,
+            "original_icon": null,
+            "original_name": "Legacy upgrade off",
+            "platform": "automation",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "legacy_upgrade_off",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          },
+          {
+            "aliases": [],
+            "aliases_v2": [
+              null
+            ],
+            "area_id": null,
+            "categories": {},
+            "capabilities": null,
+            "config_entry_id": null,
+            "config_subentry_id": null,
+            "created_at": "2026-10-28T14:29:27.571335+00:00",
+            "device_class": null,
+            "device_id": null,
+            "disabled_by": null,
+            "entity_category": null,
+            "entity_id": "sensor.legacy_fan_preset_mirror",
+            "hidden_by": null,
+            "icon": null,
+            "id": "e11334bb207756a500e55906187f5f71",
+            "has_entity_name": false,
+            "labels": [],
+            "modified_at": "2026-10-28T14:29:28.046888+00:00",
+            "name": null,
+            "object_id_base": "Legacy fan preset mirror",
+            "options": {
+              "conversation": {
+                "should_expose": false
+              }
+            },
+            "original_device_class": null,
+            "original_icon": null,
+            "original_name": "Legacy fan preset mirror",
+            "platform": "template",
+            "suggested_object_id": null,
+            "supported_features": 0,
+            "translation_key": null,
+            "unique_id": "legacy-upgrade-template-reference",
+            "previous_unique_id": null,
+            "unit_of_measurement": null
+          }
+        ],
+        "deleted_entities": [],
+        "settings": {
+          "entity_id_parts": null
+        }
+      }
+    },
+    "core.device_registry": {
+      "version": 3,
+      "minor_version": 4,
+      "key": "core.device_registry",
+      "data": {
+        "devices": [
+          {
+            "area_id": null,
+            "config_entry_id": "01M61EMY2PA8QF9H1TYAV8134W",
+            "config_subentry_id": null,
+            "configuration_url": "homeassistant://config/backup",
+            "connections": [],
+            "created_at": "2026-10-28T14:29:26.744406+00:00",
+            "disabled_by": null,
+            "entry_type": "service",
+            "hw_version": null,
+            "id": "c10cc8db2103e0317876dee35ae11980",
+            "identifiers": [
+              [
+                "backup",
+                "backup_manager"
+              ]
+            ],
+            "labels": [],
+            "composite_device_id": null,
+            "composite_primary_config_entry": null,
+            "split_at": null,
+            "manufacturer": "Home Assistant",
+            "model": "Home Assistant Backup",
+            "model_id": null,
+            "modified_at": "2026-10-28T14:29:26.744437+00:00",
+            "name_by_user": null,
+            "name": "Backup",
+            "has_composite_identifiers": false,
+            "primary_config_entry": "01M61EMY2PA8QF9H1TYAV8134W",
+            "serial_number": null,
+            "sw_version": "2026.10.4",
+            "via_device_id": null
+          },
+          {
+            "area_id": "legacy_bedroom",
+            "config_entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "config_subentry_id": null,
+            "configuration_url": null,
+            "connections": [],
+            "created_at": "2026-10-28T14:29:26.754758+00:00",
+            "disabled_by": null,
+            "entry_type": null,
+            "hw_version": null,
+            "id": "e65acddb8204b1f97fd4f46d75a47316",
+            "identifiers": [
+              [
+                "airproce",
+                "sanitized-airproce-ai600-0001"
+              ]
+            ],
+            "labels": [],
+            "composite_device_id": null,
+            "composite_primary_config_entry": null,
+            "split_at": null,
+            "manufacturer": "AirProce",
+            "model": "AI-600",
+            "model_id": null,
+            "modified_at": "2026-10-28T14:29:26.757290+00:00",
+            "name_by_user": "Bedroom purifier device (custom)",
+            "name": "AI-600-60001",
+            "has_composite_identifiers": false,
+            "primary_config_entry": "01M61EMY2XJ5FB1APCZQSYZW3T",
+            "serial_number": null,
+            "sw_version": "1.2.3",
+            "via_device_id": null
+          }
+        ],
+        "child_devices": [],
+        "deleted_devices": []
+      }
+    },
+    "core.area_registry": {
+      "version": 1,
+      "minor_version": 9,
+      "key": "core.area_registry",
+      "data": {
+        "areas": [
+          {
+            "aliases": [],
+            "floor_id": null,
+            "humidity_entity_id": null,
+            "icon": null,
+            "id": "legacy_bedroom",
+            "labels": [],
+            "name": "Legacy bedroom",
+            "picture": null,
+            "temperature_entity_id": null,
+            "created_at": "2026-10-28T14:29:26.757263+00:00",
+            "modified_at": "2026-10-28T14:29:26.757264+00:00"
+          }
+        ]
+      }
+    }
+  },
+  "inputs": {
+    "automation": [
+      {
+        "id": "legacy_upgrade_manual",
+        "alias": "Legacy upgrade manual",
+        "triggers": [],
+        "actions": [
+          {
+            "action": "fan.set_preset_mode",
+            "target": {
+              "entity_id": "fan.legacy_bedroom_purifier"
+            },
+            "data": {
+              "preset_mode": "Manual"
+            }
+          }
+        ]
+      },
+      {
+        "id": "legacy_upgrade_smart",
+        "alias": "Legacy upgrade smart",
+        "triggers": [],
+        "actions": [
+          {
+            "action": "fan.set_preset_mode",
+            "target": {
+              "device_id": "e65acddb8204b1f97fd4f46d75a47316"
+            },
+            "data": {
+              "preset_mode": "Smart"
+            }
+          }
+        ]
+      },
+      {
+        "id": "legacy_upgrade_sleep",
+        "alias": "Legacy upgrade sleep",
+        "triggers": [],
+        "actions": [
+          {
+            "action": "fan.set_preset_mode",
+            "target": {
+              "entity_id": "fan.legacy_bedroom_purifier"
+            },
+            "data": {
+              "preset_mode": "Sleep"
+            }
+          }
+        ]
+      },
+      {
+        "id": "legacy_upgrade_percentage",
+        "alias": "Legacy upgrade percentage",
+        "triggers": [],
+        "actions": [
+          {
+            "action": "fan.set_percentage",
+            "target": {
+              "device_id": "e65acddb8204b1f97fd4f46d75a47316"
+            },
+            "data": {
+              "percentage": 50
+            }
+          }
+        ]
+      },
+      {
+        "id": "legacy_upgrade_off",
+        "alias": "Legacy upgrade off",
+        "triggers": [],
+        "actions": [
+          {
+            "action": "fan.turn_off",
+            "target": {
+              "entity_id": "fan.legacy_bedroom_purifier"
+            },
+            "data": {}
+          }
+        ]
+      }
+    ],
+    "template": [
+      {
+        "sensor": [
+          {
+            "name": "Legacy fan preset mirror",
+            "unique_id": "legacy-upgrade-template-reference",
+            "state": "{{ state_attr('fan.legacy_bedroom_purifier', 'preset_mode') or 'none' }}"
+          }
+        ]
+      }
+    ]
+  },
+  "baseline": {
+    "mode": "baseline",
+    "ha_version": "2026.10.4",
+    "registry": {
+      "entry": {
+        "entry_id": "01M61EMY2XJ5FB1APCZQSYZW3T",
+        "version": 1,
+        "minor_version": 1,
+        "title": "Bedroom cloud account (custom)",
+        "unique_id": "legacy-synthetic-account",
+        "data": {
+          "token": "synthetic-legacy-token-not-a-real-credential"
+        },
+        "options": {
+          "legacy_preference": "keep"
+        }
+      },
+      "device": {
+        "id": "e65acddb8204b1f97fd4f46d75a47316",
+        "identifiers": [
+          [
+            "airproce",
+            "sanitized-airproce-ai600-0001"
+          ]
+        ],
+        "name_by_user": "Bedroom purifier device (custom)",
+        "area_id": "legacy_bedroom"
+      },
+      "entities": {
+        "sanitized-airproce-ai600-0001-temp": {
+          "id": "4074185481452a5104c9fbd6f3635d59",
+          "entity_id": "sensor.ai_600_60001_temperature",
+          "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+          "name": "Bedroom purifier device (custom) Temperature",
+          "icon": null,
+          "disabled_by": null
+        },
+        "sanitized-airproce-ai600-0001-humidity": {
+          "id": "3f1b2ec37a617fb607737bd230ab7205",
+          "entity_id": "sensor.ai_600_60001_humidity",
+          "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+          "name": "Bedroom purifier device (custom) Humidity",
+          "icon": null,
+          "disabled_by": null
+        },
+        "sanitized-airproce-ai600-0001-pm25": {
+          "id": "a9a34270eb0b02f7878fbeab1e6641a6",
+          "entity_id": "sensor.ai_600_60001_pm2_5",
+          "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+          "name": "Bedroom purifier device (custom) PM2.5",
+          "icon": null,
+          "disabled_by": null
+        },
+        "sanitized-airproce-ai600-0001-pm10": {
+          "id": "ad0ab67e00ca5d423d3b7c3d1ee50b65",
+          "entity_id": "sensor.ai_600_60001_pm10",
+          "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+          "name": "Bedroom purifier device (custom) PM10",
+          "icon": null,
+          "disabled_by": "user"
+        },
+        "sanitized-airproce-ai600-0001-voc": {
+          "id": "554aede9e94160c6478d8f2237d71351",
+          "entity_id": "sensor.ai_600_60001_voc",
+          "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+          "name": "Bedroom purifier device (custom) VOC",
+          "icon": null,
+          "disabled_by": null
+        },
+        "sanitized-airproce-ai600-0001-fan": {
+          "id": "efeb39cf2825f6240c545b1f1d805dc1",
+          "entity_id": "fan.legacy_bedroom_purifier",
+          "device_id": "e65acddb8204b1f97fd4f46d75a47316",
+          "name": "Bedroom purifier (custom)",
+          "icon": "mdi:air-purifier-off",
+          "disabled_by": null
+        }
+      }
+    },
+    "observations": [
+      {
+        "name": "manual",
+        "error": null,
+        "actions": [
+          {
+            "did": "60001",
+            "mode": 1,
+            "language": "zh-Hans"
+          }
+        ],
+        "fan_state": "on",
+        "preset": "Manual",
+        "template_state": "Manual"
+      },
+      {
+        "name": "smart",
+        "error": null,
+        "actions": [
+          {
+            "did": "60001",
+            "mode": 2,
+            "language": "zh-Hans"
+          }
+        ],
+        "fan_state": "on",
+        "preset": "Smart",
+        "template_state": "Smart"
+      },
+      {
+        "name": "sleep",
+        "error": null,
+        "actions": [
+          {
+            "did": "60001",
+            "mode": 20,
+            "language": "zh-Hans"
+          }
+        ],
+        "fan_state": "on",
+        "preset": "Sleep",
+        "template_state": "Sleep"
+      },
+      {
+        "name": "percentage",
+        "error": null,
+        "actions": [
+          {
+            "did": "60001",
+            "rank": 3,
+            "language": "zh-Hans"
+          }
+        ],
+        "fan_state": "on",
+        "preset": "Sleep",
+        "template_state": "Sleep"
+      },
+      {
+        "name": "off",
+        "error": null,
+        "actions": [
+          {
+            "did": "60001",
+            "mode": 10,
+            "language": "zh-Hans"
+          }
+        ],
+        "fan_state": "off",
+        "preset": null,
+        "template_state": "none"
+      }
+    ],
+    "runtime_mode": null,
+    "entry_state": "loaded",
+    "shutdown_traffic": [],
+    "traffic": [
+      {
+        "endpoint": "user_device/groupList",
+        "body": {
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/action_control",
+        "body": {
+          "did": "60001",
+          "mode": 1,
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/action_control",
+        "body": {
+          "did": "60001",
+          "mode": 2,
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/action_control",
+        "body": {
+          "did": "60001",
+          "mode": 20,
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/action_control",
+        "body": {
+          "did": "60001",
+          "rank": 3,
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/action_control",
+        "body": {
+          "did": "60001",
+          "mode": 10,
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      },
+      {
+        "endpoint": "user_device/get_status",
+        "body": {
+          "did": "60001",
+          "language": "zh-Hans"
+        },
+        "token": "synthetic-legacy-token-not-a-real-credential",
+        "platform": null
+      }
+    ]
+  }
+}

@@ -17,12 +17,13 @@ from .const import MODE_CLOUD
 from .entity import AirProceEntity, get_device_states
 
 _PRESET_COMMANDS = {"manual": 1, "smart": 2, "sleep": 20}
+_CLOUD_PRESET_COMMANDS = {"Manual": 1, "Smart": 2, "Sleep": 20}
 _CV_PRESET_COMMANDS = {
     "two_way": 0,
-    "one_way": 1,
-    "rapid": 2,
+    "Manual": 1,
+    "Smart": 2,
     "internal_circulation": 3,
-    "sleep": 20,
+    "Sleep": 20,
     "leave": 40,
 }
 
@@ -40,13 +41,18 @@ class AirPurifierFan(AirProceEntity, FanEntity):
     """Translate fan intent into each transport's supported commands."""
 
     _attr_name = None
-    _attr_translation_key = "purifier"
     _attr_supported_features = (
         FanEntityFeature.TURN_ON
         | FanEntityFeature.TURN_OFF
         | FanEntityFeature.PRESET_MODE
         | FanEntityFeature.SET_SPEED
     )
+
+    @property
+    def translation_key(self) -> str:
+        if self._runtime.mode == MODE_CLOUD and self.device_state.series == "CV":
+            return "ventilator"
+        return "purifier"
 
     @property
     def is_on(self) -> bool:
@@ -62,17 +68,19 @@ class AirPurifierFan(AirProceEntity, FanEntity):
             if self.device_state.series == "CV":
                 return list(_CV_PRESET_COMMANDS)
             if self.device_state.series == "AX":
-                return ["manual", "smart"]
+                return ["Manual", "Smart"]
+            return list(_CLOUD_PRESET_COMMANDS)
         return list(_PRESET_COMMANDS)
 
     @property
     def preset_mode(self) -> str | None:
         state = self.device_state
+        cloud = self._runtime.mode == MODE_CLOUD
         if not state.is_on:
             return None
-        if self._runtime.mode == MODE_CLOUD and state.series == "CV":
+        if cloud and state.series == "CV":
             if 20 <= state.mode < 30:
-                return "sleep"
+                return "Sleep"
             if 40 <= state.mode < 50:
                 return "leave"
             return next(
@@ -80,11 +88,12 @@ class AirPurifierFan(AirProceEntity, FanEntity):
                 None,
             )
         if state.mode == 2 or 90 <= state.mode < 100:
-            return "smart"
+            return "Smart" if cloud else "smart"
         if 20 <= state.mode < 30:
-            return "sleep" if "sleep" in self.preset_modes else None
+            sleep = "Sleep" if cloud else "sleep"
+            return sleep if sleep in self.preset_modes else None
         if 0 <= state.mode < 10:
-            return "manual"
+            return "Manual" if cloud else "manual"
         return None
 
     @property
@@ -132,7 +141,7 @@ class AirPurifierFan(AirProceEntity, FanEntity):
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         self._validate_preset(preset_mode)
         if self._runtime.mode == MODE_CLOUD:
-            commands = _CV_PRESET_COMMANDS if self.device_state.series == "CV" else _PRESET_COMMANDS
+            commands = _CV_PRESET_COMMANDS if self.device_state.series == "CV" else _CLOUD_PRESET_COMMANDS
             await self.async_control(mode=commands[preset_mode])
             return
         assert self._runtime.local_server is not None

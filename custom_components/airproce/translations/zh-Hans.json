@@ -154,10 +154,23 @@
               "manual": "手动",
               "smart": "智能",
               "sleep": "睡眠",
-              "two_way": "双向新风",
-              "one_way": "单向新风",
-              "rapid": "急速换气",
+              "Manual": "手动",
+              "Smart": "智能",
+              "Sleep": "睡眠"
+            }
+          }
+        }
+      },
+      "ventilator": {
+        "name": "新风机",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "two_way": "双向换气",
+              "Manual": "单向换气",
+              "Smart": "快速换气",
               "internal_circulation": "内循环",
+              "Sleep": "睡眠",
               "leave": "离家"
             }
           }
