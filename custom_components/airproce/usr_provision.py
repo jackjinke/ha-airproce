@@ -14,12 +14,17 @@ import re
 import socket
 import time
 
+from aiodiscover import DiscoverHosts
+
 from .models import LocalBridgeConfig
 
 _LOGGER = logging.getLogger(__name__)
 UDP_PORT = 48899
 UDP_TIMEOUT = 2.5
 DISCOVERY_SECONDS = 1.5
+# Allow the library's PTR buckets and ARP population window without letting a
+# broken interface hold the wizard indefinitely.
+INTERFACE_DISCOVERY_SECONDS = 30.0
 DISCOVERY_BROADCAST = "255.255.255.255"
 _DISCOVERY_KEY = b"HF-A11ASSISTHREAD"
 
@@ -81,7 +86,8 @@ async def async_discover_usr_modules(
         sock.setblocking(False)
         sock.bind(("0.0.0.0", 0))
         sent = False
-        for target in dict.fromkeys(filter(None, (DISCOVERY_BROADCAST, subnet_broadcast, *subnet_broadcasts))):
+        targets = tuple(filter(None, (subnet_broadcast, *subnet_broadcasts)))
+        for target in dict.fromkeys(targets or (DISCOVERY_BROADCAST,)):
             try:
                 await loop.sock_sendto(sock, _DISCOVERY_KEY, (target, UDP_PORT))
                 sent = True
@@ -99,17 +105,52 @@ async def async_discover_usr_modules(
                 _LOGGER.debug("USR discovery receive failed: %s", err)
                 break
             if (device := _discovered(data)) is not None and device.ip == peer[0]:
-                key = device.mac.lower().replace(":", "").replace("-", "") if device.mac else device.ip
-                found[key] = device
+                found[device.ip] = device
     return list(found.values())
 
 
+async def _async_discover_interface(source_ip: str) -> list[UsrDiscoveredDevice]:
+    """Collect AI-named ARP/PTR candidates only on the selected interface."""
+    from .usr_identity import is_airproce_id, optional_mac
+
+    try:
+        async with DiscoverHosts(local_ip=source_ip) as discovery:
+            async with asyncio.timeout(INTERFACE_DISCOVERY_SECONDS):
+                hosts = await discovery.async_discover()
+    except (TimeoutError, OSError) as err:
+        _LOGGER.debug("AirProce ARP/PTR discovery on %s failed: %s", source_ip, err)
+        return []
+
+    candidates = []
+    for host in hosts:
+        name = host.get("hostname", "")
+        if not is_airproce_id(name):
+            continue
+        try:
+            address = str(ipaddress.IPv4Address(host["ip"]))
+        except ValueError:
+            continue
+        candidates.append(UsrDiscoveredDevice(address, optional_mac(host.get("macaddress", "")), name))
+    return candidates
+
+
 async def async_discover_airproce_modules(
-    *, subnet_broadcasts: tuple[str, ...] = (),
+    *, subnet_broadcasts: tuple[str, ...] = (), source_ips: tuple[str, ...] = (),
     username: str = "admin", password: str = "admin", web_port: int = 80,
 ) -> list[UsrDiscoveredDevice]:
-    """Classify AI candidates concurrently using read-only interface probes."""
-    candidates = await async_discover_usr_modules(subnet_broadcasts=subnet_broadcasts)
+    """Collect selected-interface candidates, then classify them read-only."""
+    groups = await asyncio.gather(
+        async_discover_usr_modules(subnet_broadcasts=subnet_broadcasts),
+        *(_async_discover_interface(source) for source in dict.fromkeys(source_ips)),
+    )
+    candidates: dict[str, UsrDiscoveredDevice] = {}
+    for group in groups:
+        for device in group:
+            previous = candidates.get(device.ip)
+            candidates[device.ip] = (
+                UsrDiscoveredDevice(device.ip, previous.mac or device.mac, previous.model)
+                if previous is not None else device
+            )
     limit = asyncio.Semaphore(4)
 
     async def verify(device: UsrDiscoveredDevice) -> UsrDiscoveredDevice | None:
@@ -126,7 +167,7 @@ async def async_discover_airproce_modules(
                 return None
         return UsrDiscoveredDevice(device.ip, result.mac or device.mac, result.model or device.model)
 
-    return [device for device in await asyncio.gather(*(verify(candidate) for candidate in candidates)) if device is not None]
+    return [device for device in await asyncio.gather(*(verify(candidate) for candidate in candidates.values())) if device is not None]
 
 
 def _validate_config(config: LocalBridgeConfig) -> None:

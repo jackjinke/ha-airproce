@@ -61,7 +61,7 @@
       },
       "local": {
         "title": "Configure local control (Socket B)",
-        "description": "Discovered AI candidates: `{discovered_devices}`. When automatic configuration is enabled, Home Assistant checks for an `AI-*` identifier, a compatible module interface, and an official AirProce **Socket A** cloud hostname, then points **Socket B** to Home Assistant while leaving **Socket A** and UART settings unchanged. Disable automatic configuration to skip all module checks and writes.",
+        "description": "If no purifier IP is auto-filled, enter it manually. {discovered_devices}\n\nWhen automatic configuration is enabled, Home Assistant checks for an `AI-*` identifier, a compatible module interface, and an official AirProce **Socket A** cloud hostname, then points **Socket B** to Home Assistant while leaving **Socket A** and UART settings unchanged. Disable automatic configuration to skip all module checks and writes.",
         "data": {
           "device_name": "Device name",
           "device_model": "Device model",
@@ -85,7 +85,7 @@
       },
       "reconfigure": {
         "title": "Reconfigure local control (Socket B)",
-        "description": "Discovered AI candidates: `{discovered_devices}`. When automatic configuration is enabled, Home Assistant checks for an `AI-*` identifier, a compatible module interface, and an official AirProce **Socket A** cloud hostname, then points **Socket B** to Home Assistant while leaving **Socket A** and UART settings unchanged. Disable automatic configuration to skip all module checks and writes.",
+        "description": "When automatic configuration is enabled, Home Assistant checks for an `AI-*` identifier, a compatible module interface, and an official AirProce **Socket A** cloud hostname, then points **Socket B** to Home Assistant while leaving **Socket A** and UART settings unchanged. Disable automatic configuration to skip all module checks and writes.",
         "data": {
           "device_name": "Device name",
           "device_model": "Device model",

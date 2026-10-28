@@ -4,7 +4,7 @@
     "config_flow": true,
     "version": "2.0.0",
     "documentation": "https://github.com/jackjinke/ha-airproce",
-    "requirements": [],
+    "requirements": ["aiodiscover==3.3.2"],
     "dependencies": [],
     "dhcp": [{"hostname": "ai-*"}],
     "codeowners": ["@jackjinke"],

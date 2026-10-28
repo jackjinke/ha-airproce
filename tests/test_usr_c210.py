@@ -2,9 +2,11 @@
 
 Failure modes: script/field loss or conflicts, unsafe destinations, accidental A
 or UART changes, repeated HTH loss, wrong readback, rollback failure, uncertain
-restart delivery, and writes to non-purifier devices.
+restart delivery, writes to non-purifier devices, UDP-silent AI hosts on a
+non-default interface, failed/stalled scans, and probing unrelated PTR names.
 """
 
+import asyncio
 import base64
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -70,6 +72,18 @@ class C210Peer:
         self.fail_rollback_restart = False
         self.root_is_unrelated = False
         self.realm = "AI-ABCDEF"
+        self.discovery_inputs = {}
+        self.udp_packets = []
+        self.discovered_devices = None
+
+    def collect_udp(self):
+        self.udp_socket.setblocking(False)
+        while True:
+            try:
+                packet, _ = self.udp_socket.recvfrom(4096)
+            except BlockingIOError:
+                return self.udp_packets
+            self.udp_packets.append(packet.decode("ascii"))
 
     def render(self):
         html = self.pages["Peripherals_cn.html"]
@@ -170,37 +184,97 @@ def peer(monkeypatch, request, tmp_path):
             else:
                 self.reply(404)
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    host = getattr(request, "param", "127.0.0.1")
+    server = ThreadingHTTPServer((host, 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    device.config = config(server.server_port)
+    device.config = config(server.server_port, usr_host=host)
     # A real bound UDP socket deliberately never answers the discovery packet.
     silent_udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    silent_udp.bind(("127.0.0.1", 0))
+    silent_udp.bind((host, 0))
+    silent_udp.setblocking(False)
     monkeypatch.setattr(usr, "UDP_PORT", silent_udp.getsockname()[1])
     device.udp_socket = silent_udp
     monkeypatch.setattr(usr, "UDP_TIMEOUT", .05)
+    monkeypatch.setattr(usr, "DISCOVERY_SECONDS", .02)
     try:
         yield device
     finally:
         server.shutdown()
         server.server_close()
         thread.join(2)
+        device.collect_udp()
         silent_udp.close()
         (tmp_path / "usr_c210.json").write_text(CAPTURE.read_text())
         (tmp_path / "inputs.json").write_text(json.dumps({
             "config": asdict(device.config), "original": ORIGINAL,
-            "test": request.node.nodeid,
+            "test": request.node.nodeid, "discovery": device.discovery_inputs,
         }, indent=2))
         (tmp_path / "results.json").write_text(json.dumps({
             "requests": device.requests, "posts": device.posts,
             "state": device.state, "reboots": device.reboots,
-            "active_state": device.active_state,
+            "active_state": device.active_state, "udp": device.udp_packets,
+            "discovered_devices": device.discovered_devices,
         }, indent=2))
         (tmp_path / "rerun.txt").write_text(
             "PYTHONPATH=. /tmp/airproce-verify/bin/python -m pytest "
             + shlex.quote(request.node.nodeid) + " -v\n"
         )
+
+
+@pytest.mark.parametrize("peer", ["127.0.0.2"], indirect=True)
+@pytest.mark.parametrize("failure,mac", [
+    ("empty", ""), ("silent", ""), ("timeout", "malformed"),
+    ("network", "001122334455"),
+])
+def test_selected_nondefault_arp_ai_candidate_is_verified_readonly(
+    peer, discovery_topology, failure, mac,
+):
+    topology, closed = discovery_topology
+    failed = {
+        "empty": [], "silent": None, "timeout": TimeoutError("PTR timeout"),
+        "network": OSError("interface unavailable"),
+    }[failure]
+    topology.update({
+        "192.168.1.10": failed,
+        "192.168.2.10": [{"ip": "127.0.0.2", "hostname": "ai-abcdef", "macaddress": mac}],
+    })
+    peer.discovery_inputs = {"sources": list(topology), "failure": failure, "mac": mac}
+    peer.status_mutation = lambda html: html.replace("AABBCCDDEEFF", mac)
+    devices = asyncio.run(asyncio.wait_for(usr.async_discover_airproce_modules(
+        source_ips=tuple(topology), subnet_broadcasts=("127.0.0.2",),
+        web_port=peer.config.usr_web_port,
+    ), timeout=3))
+    peer.discovered_devices = [asdict(device) for device in devices]
+    expected_mac = mac if mac == "001122334455" else None
+    assert devices == [usr.UsrDiscoveredDevice("127.0.0.2", expected_mac, "AI-ABCDEF")]
+    assert peer.collect_udp() == ["HF-A11ASSISTHREAD", "HF-A11ASSISTHREAD"]
+    assert any(path == "/Peripherals_cn.html" for _, path, _ in peer.requests)
+    assert all(method == "GET" for method, _, _ in peer.requests)
+    assert peer.posts == [] and peer.reboots == 0
+    assert peer.state == ORIGINAL and peer.active_state == ORIGINAL
+    assert set(closed) == set(topology)
+
+
+@pytest.mark.parametrize("hostname", [
+    "heater", "USR-C210", "HF-LPB120", "AI-", "AI-room.evil",
+])
+def test_unrelated_arp_hostnames_never_receive_module_preflight(
+    peer, discovery_topology, hostname,
+):
+    topology, _ = discovery_topology
+    topology["192.168.2.10"] = [
+        {"ip": "127.0.0.1", "hostname": hostname, "macaddress": "AABBCCDDEEFF"},
+    ]
+    peer.discovery_inputs = {"sources": list(topology), "hostname": hostname}
+    devices = asyncio.run(usr.async_discover_airproce_modules(
+        source_ips=tuple(topology), subnet_broadcasts=("127.0.0.1",),
+        web_port=peer.config.usr_web_port,
+    ))
+    peer.discovered_devices = [asdict(device) for device in devices]
+    assert devices == []
+    assert peer.collect_udp() == ["HF-A11ASSISTHREAD"]
+    assert peer.requests == [] and peer.posts == [] and peer.reboots == 0
 
 
 def test_public_automatic_setup_preserves_captured_settings(peer):

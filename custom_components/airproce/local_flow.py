@@ -107,7 +107,7 @@ class LocalFlowMixin:
         self._local_discovered = []
         self._local_auto_host: str | None = None
         self._local_values = {
-            c.CONF_DEVICE_NAME: c.DEFAULT_DEVICE_NAME,
+            c.CONF_DEVICE_NAME: c.DEFAULT_DEVICE_MODEL,
             c.CONF_DEVICE_MODEL: c.DEFAULT_DEVICE_MODEL,
             c.CONF_USR_HOST: "",
             c.CONF_LISTEN_PORT: c.DEFAULT_LISTEN_PORT,
@@ -125,10 +125,23 @@ class LocalFlowMixin:
             if discovered_host is not None:
                 self._local_values[c.CONF_USR_HOST] = discovered_host
             elif discover:
-                broadcasts = await network.async_get_ipv4_broadcast_addresses(self.hass)
-                self._local_discovered = await async_discover_airproce_modules(
-                    subnet_broadcasts=tuple(str(address) for address in broadcasts),
-                )
+                interfaces = []
+                for adapter in await network.async_get_adapters(self.hass):
+                    if not adapter["enabled"]:
+                        continue
+                    for ipv4 in adapter["ipv4"]:
+                        interface = ipaddress.IPv4Interface(
+                            f"{ipv4['address']}/{ipv4['network_prefix']}"
+                        )
+                        if not interface.ip.is_loopback:
+                            interfaces.append(interface)
+                if interfaces:
+                    self._local_discovered = await async_discover_airproce_modules(
+                        source_ips=tuple(dict.fromkeys(str(interface.ip) for interface in interfaces)),
+                        subnet_broadcasts=tuple(dict.fromkeys(
+                            str(interface.network.broadcast_address) for interface in interfaces
+                        )),
+                    )
             if len(self._local_discovered) == 1:
                 self._local_values[c.CONF_USR_HOST] = self._local_discovered[0].ip
             used = self._local_used_ports()
@@ -232,6 +245,12 @@ class LocalFlowMixin:
             # Sections are nested in the UI, but config entry data remains flat.
             values = {**self._local_values, **{key: value for key, value in user_input.items() if key != _ADVANCED}}
             values.update(user_input.get(_ADVANCED, {}))
+            if (
+                self._local_entry is None
+                and self._local_values[c.CONF_DEVICE_NAME] == self._local_values[c.CONF_DEVICE_MODEL]
+                and values[c.CONF_DEVICE_NAME] == self._local_values[c.CONF_DEVICE_NAME]
+            ):
+                values[c.CONF_DEVICE_NAME] = values[c.CONF_DEVICE_MODEL]
             self._local_values = values
             errors = await self._async_local_validate(values)
             if not errors:
@@ -281,8 +300,8 @@ class LocalFlowMixin:
             description_placeholders={
                 "discovered_devices": ", ".join(
                     f"{device.ip} ({device.model})" for device in self._local_discovered
-                ) or "—",
-            },
+                ),
+            } if step_id == "local" else None,
         )
 
     async def _async_local_validate(self, values: dict[str, Any]) -> dict[str, str]:

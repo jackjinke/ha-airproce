@@ -87,9 +87,10 @@ class LocalBridgeConfig:
 
     @classmethod
     def from_mapping(cls, data: Mapping[str, Any]) -> "LocalBridgeConfig":
+        model = data.get(c.CONF_DEVICE_MODEL, c.DEFAULT_DEVICE_MODEL)
         return cls(
-            device_name=data.get(c.CONF_DEVICE_NAME, c.DEFAULT_DEVICE_NAME),
-            device_model=data.get(c.CONF_DEVICE_MODEL, c.DEFAULT_DEVICE_MODEL),
+            device_name=data.get(c.CONF_DEVICE_NAME, model),
+            device_model=model,
             device_id=data.get(c.CONF_DEVICE_ID, f"airproce_{data[c.CONF_USR_HOST]}"),
             usr_host=data[c.CONF_USR_HOST],
             usr_web_port=int(data.get(c.CONF_USR_WEB_PORT, c.DEFAULT_USR_WEB_PORT)),

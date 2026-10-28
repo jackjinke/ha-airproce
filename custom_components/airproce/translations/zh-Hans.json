@@ -61,7 +61,7 @@
       },
       "local": {
         "title": "配置本地控制（Socket B）",
-        "description": "发现的 AI 候选设备：`{discovered_devices}`。启用自动配置时，将校验 `AI-*` 标识、兼容模块接口及原有 **Socket A** 官方云端主机名，仅将 **Socket B** 指向 Home Assistant 并保留原有 **Socket A** 和串口设置不变；关闭自动配置将跳过全部模块后台校验与写入。",
+        "description": "若未自动填入净化器 IP，请手动输入。{discovered_devices}\n\n启用自动配置时，将校验 `AI-*` 标识、兼容模块接口及原有 **Socket A** 官方云端主机名，仅将 **Socket B** 指向 Home Assistant 并保留原有 **Socket A** 和串口设置不变；关闭自动配置将跳过全部模块后台校验与写入。",
         "data": {
           "device_name": "设备名称",
           "device_model": "设备型号",
@@ -85,7 +85,7 @@
       },
       "reconfigure": {
         "title": "重新配置本地控制（Socket B）",
-        "description": "发现的 AI 候选设备：`{discovered_devices}`。启用自动配置时，将校验 `AI-*` 标识、兼容模块接口及原有 **Socket A** 官方云端主机名，仅将 **Socket B** 指向 Home Assistant 并保留原有 **Socket A** 和串口设置不变；关闭自动配置将跳过全部模块后台校验与写入。",
+        "description": "启用自动配置时，将校验 `AI-*` 标识、兼容模块接口及原有 **Socket A** 官方云端主机名，仅将 **Socket B** 指向 Home Assistant 并保留原有 **Socket A** 和串口设置不变；关闭自动配置将跳过全部模块后台校验与写入。",
         "data": {
           "device_name": "设备名称",
           "device_model": "设备型号",

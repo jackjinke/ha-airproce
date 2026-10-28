@@ -2,7 +2,8 @@
 
 Failure modes: AI identifier/interface/cloud-host gates, optional MAC metadata,
 handshake ACKs, unsupported commands vs silence, idempotence, loss of Socket A/UART
-values, failed authentication, and cross-origin credential/form disclosure.
+values, failed authentication, cross-origin credential/form disclosure, default
+interface leakage, and duplicate UDP/ARP candidates causing repeated preflight.
 """
 
 import asyncio
@@ -624,7 +625,7 @@ def test_existing_different_mac_does_not_block_ai_module(udp, evidence, operatio
     assert writes_b == (operation is usr.provision_usr_socket_b)
 
 
-def test_verified_discovery_filters_real_peers_across_broadcasts(udp, evidence):
+def test_verified_discovery_filters_real_peers_across_broadcasts(udp, evidence, discovery_topology):
     udp.model = "AI-ABCDEF"
     heater = _UdpPeer("127.0.0.2", udp.port)
     heater.model = "HF-LPB120"
@@ -632,9 +633,19 @@ def test_verified_discovery_filters_real_peers_across_broadcasts(udp, evidence):
     heater.netp = "TCP,Server,8899,10.10.100.254"
     heater.thread.start()
     evidence["traffic"]["heater"] = heater.packets
+    topology, _ = discovery_topology
+    topology.update({
+        "192.168.1.10": [{"ip": "127.0.0.1", "hostname": "AI-ABCDEF", "macaddress": ""}],
+        "192.168.2.10": [
+            {"ip": "127.0.0.1", "hostname": "AI-ABCDEF", "macaddress": "not-a-mac"},
+            {"ip": "127.0.0.2", "hostname": "heater", "macaddress": "001122334455"},
+        ],
+    })
+    evidence["inputs"]["topology"] = topology
     try:
         devices = asyncio.run(usr.async_discover_airproce_modules(
             subnet_broadcasts=("127.0.0.1", "127.0.0.2", "127.0.0.2"),
+            source_ips=("192.168.1.10", "192.168.2.10"),
         ))
         assert udp.cleaned.wait(1)
         evidence["results"] = [asdict(device) for device in devices]
@@ -650,6 +661,32 @@ def test_verified_discovery_filters_real_peers_across_broadcasts(udp, evidence):
         heater.sock.close()
         assert not heater.thread.is_alive()
         assert not heater.errors
+
+
+def test_explicit_broadcasts_do_not_probe_default_interface(udp, evidence):
+    selected = _UdpPeer("127.0.0.2", udp.port)
+    selected.thread.start()
+    evidence["traffic"]["selected"] = selected.packets
+    evidence["inputs"]["subnet_broadcasts"] = ["127.0.0.2"]
+    try:
+        devices = asyncio.run(usr.async_discover_airproce_modules(
+            subnet_broadcasts=("127.0.0.2", "127.0.0.2"),
+        ))
+        assert selected.cleaned.wait(1)
+        evidence["results"] = [asdict(device) for device in devices]
+        assert devices == [usr.UsrDiscoveredDevice("127.0.0.2", "AABBCCDDEEFF", "AI-ABCDEF")]
+        assert udp.packets == []
+        assert selected.packets == [
+            "HF-A11ASSISTHREAD", "HF-A11ASSISTHREAD", "+ok",
+            "AT+NETP\r", "AT+SOCKB\r", "AT+Q\r",
+        ]
+        assert selected.reboots == 0
+    finally:
+        selected.stopped.set()
+        selected.thread.join(2)
+        selected.sock.close()
+        assert not selected.thread.is_alive()
+        assert not selected.errors
 
 
 def test_discovery_mac_changes_are_metadata_not_a_vendor_gate(udp, evidence):
