@@ -36,6 +36,10 @@ AirProce（艾泊斯）空气净化器与新风系统 Home Assistant 自定义�
 pytest tests/ -v
 ```
 
+## 免责声明
+
+本项目为独立的非官方开源集成，与 AirProce（艾泊斯）无任何关联、授权、背书或官方支持关系；文中提及的品牌名称与商标均归其各自权利人所有。云端控制依赖非公开接口，可能因官方协议变更而失效；本地控制涉及读取或修改净化器内置有人模块（`USR-C210`）的 `Socket B` 网络配置，请勿暴露公网或恢复出厂设置，使用本集成及修改模块配置所产生的风险由使用者自行承担。
+
 ## 致谢与许可
 
 - 本地串口协议参考自 [Griddz/home-assistant-airproce-bridge](https://github.com/Griddz/home-assistant-airproce-bridge)（Copyright (c) 2026 Griddz, MIT License）。
